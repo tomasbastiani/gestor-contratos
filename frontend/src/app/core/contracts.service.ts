@@ -109,6 +109,8 @@ export interface ContractDetail extends ContractRow {
   warnings?: string[];
   critical?: CriticalStatus[];
   missing_critical?: string[];
+  scanned?: boolean;
+  validate_all_threshold?: number;
   terminated_at: string | null;
   termination_reason: string | null;
   activated_at: string | null;
@@ -215,6 +217,30 @@ export class ContractsService {
 
   terminate(id: number, date: string, reason: string): Observable<ContractDetail> {
     return this.http.post<{ data: ContractDetail }>(`${this.base}/${id}/terminate`, { date, reason }).pipe(map((r) => r.data));
+  }
+
+  reviewAssertion(assertionId: number, status: 'validated' | 'corrected' | 'rejected', value?: unknown): Observable<{ data: AssertionItem; contract: ContractDetail }> {
+    const body: Record<string, unknown> = { status };
+    if (value !== undefined) body['value'] = value;
+    return this.http.patch<{ data: AssertionItem; contract: ContractDetail }>(`/api/v1/assertions/${assertionId}`, body);
+  }
+
+  validateAll(id: number): Observable<{ validated: number; data: ContractDetail }> {
+    return this.http.post<{ validated: number; data: ContractDetail }>(`${this.base}/${id}/assertions/validate-all`, {});
+  }
+
+  activate(id: number): Observable<ContractDetail> {
+    return this.http.post<{ data: ContractDetail }>(`${this.base}/${id}/activate`, {}).pipe(map((r) => r.data));
+  }
+
+  activationPreview(id: number): Observable<{ type: string; due_date: string; title: string }[]> {
+    return this.http
+      .get<{ data: { type: string; due_date: string; title: string }[] }>(`${this.base}/${id}/activate/preview`)
+      .pipe(map((r) => r.data));
+  }
+
+  reextract(id: number): Observable<ContractDetail> {
+    return this.http.post<{ data: ContractDetail }>(`${this.base}/${id}/extract`, {}).pipe(map((r) => r.data));
   }
 
   addNote(id: number, body: string): Observable<unknown> {

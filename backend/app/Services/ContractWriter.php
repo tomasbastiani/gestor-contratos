@@ -117,7 +117,7 @@ class ContractWriter
         $contract->assertions()->where('field', 'like', 'parties[%')->delete();
         foreach (array_values($parties) as $i => $p) {
             $party = $this->findOrCreateParty($contract->company_id, $p);
-            $contract->parties()->syncWithoutDetaching([$party->id => ['role' => $p['role'], 'signer' => $p['signer'] ?? true]]);
+            $this->attachParty($contract, $party->id, $p['role'], $p['signer'] ?? true);
             $value = $this->partyValue($p, $party);
             $contract->assertions()->create([
                 'field' => "parties[$i]",
@@ -131,6 +131,15 @@ class ContractWriter
             ]);
         }
         $contract->unsetRelation('parties');
+    }
+
+    /** Vincula una persona con un rol (la misma persona puede tener varios roles). */
+    private function attachParty(Contract $contract, int $partyId, string $role, bool $signer): void
+    {
+        $exists = $contract->parties()->where('parties.id', $partyId)->wherePivot('role', $role)->exists();
+        if (! $exists) {
+            $contract->parties()->attach($partyId, ['role' => $role, 'signer' => $signer]);
+        }
     }
 
     public function setProperty(Contract $contract, array $data, ?int $userId): void
@@ -166,7 +175,7 @@ class ContractWriter
                 return;
             }
             $party = $this->findOrCreateParty($contract->company_id, $value);
-            $contract->parties()->syncWithoutDetaching([$party->id => ['role' => $value['role'], 'signer' => true]]);
+            $this->attachParty($contract, $party->id, $value['role'], true);
             $contract->unsetRelation('parties');
 
             return;
@@ -220,7 +229,7 @@ class ContractWriter
     /** Mantiene el registro "initial" del historial de montos mientras el contrato no está activo. */
     public function syncInitialRent(Contract $contract, ?int $userId): void
     {
-        if ($contract->rent_amount === null || ! $contract->rent_currency) {
+        if ($contract->relation === 'addendum' || $contract->rent_amount === null || ! $contract->rent_currency) {
             return;
         }
         $hasAdjustments = $contract->rentHistory()->where('reason', '!=', 'initial')->exists();

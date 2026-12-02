@@ -1,0 +1,43 @@
+{
+    "fields": {
+        "contract_type": "cochera",
+        "signed_date": "2025-01-24",
+        "start_date": "2025-02-01",
+        "end_date": "2026-01-31",
+        "duration_months": 12,
+        "rent_amount": "95000.00",
+        "rent_currency": "ARS",
+        "payment_day": 10,
+        "adjustment_type": "index",
+        "adjustment_index": "ICL",
+        "adjustment_frequency_months": 6,
+        "adjustment_pct": null,
+        "deposit_amount": "95000.00",
+        "deposit_currency": "ARS",
+        "guarantee_type": null,
+        "insurance_policy_number": null,
+        "insurance_end_date": null,
+        "notice_days": 15,
+        "jurisdiction": "Villa Ficción"
+    },
+    "parties": [
+        {
+            "role": "locador",
+            "full_name": "Gustavo Ejemplar Luna",
+            "document_type": "DNI",
+            "document_number": "18222333"
+        },
+        {
+            "role": "locatario",
+            "full_name": "Irene Supuesta Vega",
+            "document_type": "DNI",
+            "document_number": "33444555"
+        }
+    ],
+    "property": {
+        "address_line": "Calle Ficticia 900",
+        "unit": "cochera 12",
+        "city": "Villa Ficción",
+        "province": "Provincia Ejemplo"
+    }
+}

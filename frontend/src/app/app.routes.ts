@@ -24,6 +24,11 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/contracts/contract-new.component').then((m) => m.ContractNewComponent),
       },
       {
+        path: 'contratos/:id/validar',
+        title: 'Validar contrato',
+        loadComponent: () => import('./pages/validation/validation.component').then((m) => m.ValidationComponent),
+      },
+      {
         path: 'contratos/:id',
         title: 'Contrato',
         loadComponent: () => import('./pages/contracts/contract-detail.component').then((m) => m.ContractDetailComponent),

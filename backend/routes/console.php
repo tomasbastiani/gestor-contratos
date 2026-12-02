@@ -1,11 +1,22 @@
 <?php
 
+use App\Services\Extraction\ExtractionInput;
+use App\Services\Extraction\FakeExtractor;
+use App\Services\PdfTextExtractor;
 use Illuminate\Support\Facades\Artisan;
 
-Artisan::command('demo:pdf {path}', function (string $path) {
-    file_put_contents($path, \App\Support\PdfMaker::fromPages([
-        '<h2>CONTRATO DE LOCACIÓN</h2><p>Entre Ana Ficticia, DNI 20.123.456, en adelante LA LOCADORA, y Bruno Inventado, DNI 30.111.222, en adelante EL LOCATARIO, se celebra el presente contrato sobre el inmueble de Calle Ficticia 742.</p><p>El plazo es de veinticuatro (24) meses a partir del día 1 de marzo de 2026.</p>',
-        '<p>El alquiler mensual será de PESOS SEISCIENTOS CINCUENTA MIL ($ 650.000) y se actualizará cada cuatro (4) meses conforme el IPC.</p>',
-    ]));
-    $this->info('ok');
-})->purpose('Genera un PDF de prueba');
+// Diagnóstico: muestra el texto por página y lo que extrae el driver fake de un PDF.
+Artisan::command('contracts:fake-extract {path} {--text}', function (string $path) {
+    $r = app(PdfTextExtractor::class)->extract($path);
+    if ($this->option('text')) {
+        foreach ($r['pages'] as $p) {
+            $this->line("--- Página {$p['page_number']} ---\n{$p['text']}");
+        }
+    }
+    $pages = [];
+    foreach ($r['pages'] as $p) {
+        $pages[$p['page_number']] = $p['text'];
+    }
+    $out = (new FakeExtractor())->extract(new ExtractionInput($pages, ! $r['has_text']));
+    $this->line(json_encode(['fields' => array_map(fn ($f) => $f['value'], $out->fields), 'parties' => $out->parties, 'property' => $out->property, 'warnings' => $out->warnings], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+})->purpose('Prueba el driver fake sobre un PDF');

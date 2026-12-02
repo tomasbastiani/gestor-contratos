@@ -6,6 +6,8 @@ use App\Models\Contract;
 use App\Models\ContractDocument;
 use App\Services\ContractUploadService;
 use App\Services\DocumentStore;
+use App\Services\ExtractionService;
+use App\Support\CompanyContext;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -23,11 +25,11 @@ class ProcessContractDocument implements ShouldQueue
 
     public int $tries = 1;
 
-    public function __construct(public int $contractId, public int $documentId, public ?int $batchId = null)
+    public function __construct(public int $contractId, public int $documentId, public ?int $batchId = null, public bool $reextract = false)
     {
     }
 
-    public function handle(DocumentStore $store): void
+    public function handle(DocumentStore $store, ExtractionService $extraction): void
     {
         $contract = Contract::withoutGlobalScopes()->find($this->contractId);
         $doc = ContractDocument::find($this->documentId);
@@ -49,11 +51,15 @@ class ProcessContractDocument implements ShouldQueue
             return;
         }
 
-        $contract->requires_manual_entry = ! $result['has_text'];
-        $contract->save();
-        $contract->setStatus('to_validate', null, $result['has_text'] ? 'Texto extraído' : 'Documento escaneado: requiere carga manual');
-        ContractUploadService::updateBatchItem($this->batchId, $contract->id, $result['has_text'] ? 'ready' : 'manual',
-            $result['has_text'] ? null : 'Documento escaneado: requiere carga manual');
+        $state = CompanyContext::run($contract->company_id, fn () => $extraction->run($contract->fresh()));
+        $contract->refresh();
+        $comment = match ($state) {
+            'ready' => 'Datos extraídos: listos para validar',
+            'manual' => 'Documento escaneado: requiere carga manual',
+            default => 'Error en la extracción: cargar a mano',
+        };
+        $contract->setStatus('to_validate', null, $comment);
+        ContractUploadService::updateBatchItem($this->batchId, $contract->id, $state, $state === 'ready' ? null : ($contract->extraction_error ?: $comment));
     }
 
     public function failed(\Throwable $e): void

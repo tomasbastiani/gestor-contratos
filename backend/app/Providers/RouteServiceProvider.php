@@ -31,6 +31,9 @@ class RouteServiceProvider extends ServiceProvider
         Route::model('batch', \App\Models\UploadBatch::class);
         Route::model('document', \App\Models\ContractDocument::class);
         Route::model('note', \App\Models\ContractNote::class);
+        // Recursos hijos: se resuelven a través del contrato (respeta el aislamiento por empresa).
+        Route::bind('assertion', fn ($id) => \App\Models\Assertion::whereHas('contract')->findOrFail($id));
+        Route::bind('event', fn ($id) => \App\Models\ContractEvent::whereHas('contract')->findOrFail($id));
 
         $this->routes(function () {
             Route::middleware('api')

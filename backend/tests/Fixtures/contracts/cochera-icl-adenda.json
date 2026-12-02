@@ -1,0 +1,8 @@
+{
+    "fields": {
+        "start_date": "2026-02-01",
+        "end_date": "2026-07-31",
+        "rent_amount": "140000.00",
+        "rent_currency": "ARS"
+    }
+}

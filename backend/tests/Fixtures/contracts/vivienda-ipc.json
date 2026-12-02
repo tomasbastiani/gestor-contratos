@@ -1,0 +1,49 @@
+{
+    "fields": {
+        "contract_type": "vivienda",
+        "signed_date": "2024-02-20",
+        "start_date": "2024-03-01",
+        "end_date": "2026-02-28",
+        "duration_months": 24,
+        "rent_amount": "650000.00",
+        "rent_currency": "ARS",
+        "payment_day": 10,
+        "adjustment_type": "index",
+        "adjustment_index": "IPC",
+        "adjustment_frequency_months": 4,
+        "adjustment_pct": null,
+        "deposit_amount": "650000.00",
+        "deposit_currency": "ARS",
+        "guarantee_type": "propietaria",
+        "insurance_policy_number": null,
+        "insurance_end_date": null,
+        "notice_days": 30,
+        "jurisdiction": "Villa Ficción"
+    },
+    "parties": [
+        {
+            "role": "locador",
+            "full_name": "Ana Ficticia Ejemplar",
+            "document_type": "DNI",
+            "document_number": "20123456"
+        },
+        {
+            "role": "locatario",
+            "full_name": "Bruno Inventado Pérez",
+            "document_type": "DNI",
+            "document_number": "30111222"
+        },
+        {
+            "role": "garante",
+            "full_name": "Hugo Fiador Ejemplo",
+            "document_type": "DNI",
+            "document_number": "14555666"
+        }
+    ],
+    "property": {
+        "address_line": "Avenida de los Ejemplos 742",
+        "unit": "3° B",
+        "city": "Villa Ficción",
+        "province": "Provincia Ejemplo"
+    }
+}

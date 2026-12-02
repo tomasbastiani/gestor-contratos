@@ -8,6 +8,7 @@ use App\Http\Controllers\ContractNoteController;
 use App\Http\Controllers\PartyController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\ValidationController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -50,5 +51,12 @@ Route::prefix('v1')->group(function () {
         Route::delete('contracts/{contract}/documents/{document}', [ContractDocumentController::class, 'destroy']);
 
         Route::apiResource('contracts.notes', ContractNoteController::class);
+
+        // Extracción, validación y activación
+        Route::patch('assertions/{assertion}', [ValidationController::class, 'review']);
+        Route::post('contracts/{contract}/assertions/validate-all', [ValidationController::class, 'validateAll']);
+        Route::post('contracts/{contract}/activate', [ValidationController::class, 'activate']);
+        Route::get('contracts/{contract}/activate/preview', [ValidationController::class, 'activationPreview']);
+        Route::post('contracts/{contract}/extract', [ValidationController::class, 'extract']);
     });
 });

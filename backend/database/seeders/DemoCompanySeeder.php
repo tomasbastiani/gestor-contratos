@@ -31,7 +31,7 @@ class DemoCompanySeeder extends Seeder
         $otra = Company::create([
             'name' => 'Administración Ejemplo',
             'slug' => 'administracion-ejemplo',
-            'cuit' => '30-79876543-2',
+            'cuit' => '30-79876543-0',
             'ai_enabled' => false,
         ]);
         User::create(['company_id' => $otra->id, 'name' => 'Owner Ejemplo', 'email' => 'owner@ejemplo.test', 'password' => Hash::make('password'), 'role' => 'owner']);

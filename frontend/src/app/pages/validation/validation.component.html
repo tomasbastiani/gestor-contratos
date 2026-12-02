@@ -1,0 +1,100 @@
+@if (!c()) { <mat-progress-bar mode="indeterminate" /> }
+@if (c(); as c) {
+  <div class="layout">
+    <section class="viewer-pane">
+      @if (doc(); as d) {
+        <app-pdf-viewer [contractId]="c.id" [documentId]="d.id" [hasFile]="d.has_file" [page]="viewerPage()" [highlight]="viewerQuote()"
+          [fileName]="d.original_name" (pageChange)="viewerPage.set($event)" />
+      } @else {
+        <div class="empty card">Este contrato no tiene PDF. Podés cargar los datos a mano.</div>
+      }
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div class="crumbs"><a [routerLink]="['/contratos', c.id]">← Volver al contrato</a></div>
+        <h1>{{ isAddendum() ? 'Validar adenda' : 'Validar contrato' }} #{{ c.id }}</h1>
+        <div class="row small">
+          <span class="chip status-{{ c.status }}">{{ c.status | label: statusLabels }}</span>
+          @if (c.extraction.driver) { <span class="muted">Extracción: {{ c.extraction.driver === 'fake' ? 'reglas (sin IA)' : c.extraction.driver === 'anthropic' ? 'IA (' + c.extraction.version + ')' : c.extraction.driver }}</span> }
+          <span class="muted">{{ pending() }} pendientes</span>
+        </div>
+        @if (busy()) { <mat-progress-bar mode="indeterminate" /> }
+
+        @if (c.status === 'extracting') { <div class="warn-box">Extrayendo datos… actualizá en unos segundos.</div> }
+        @if (c.extraction.error) { <div class="error-box">{{ c.extraction.error }}</div> }
+        @if (c.scanned) {
+          <div class="warn-box">Documento escaneado: las citas no se pueden verificar automáticamente. Verificá visualmente{{ c.requires_manual_entry ? ' y cargá los datos a mano' : '' }}.</div>
+        }
+        @for (w of c.warnings ?? []; track w) { <div class="warn-box small"><strong>Advertencia:</strong> {{ w }}</div> }
+        @for (w of c.extraction.warnings; track w) { <div class="warn-box small"><strong>Extracción:</strong> {{ w }}</div> }
+
+        <div class="crit-box" [class.done]="missing().length === 0">
+          @if (missing().length) {
+            <strong>Faltan {{ missing().length }} {{ missing().length === 1 ? 'campo crítico' : 'campos críticos' }}:</strong>
+            {{ missing().join(', ') }}
+          } @else {
+            <strong>Campos críticos completos.</strong> {{ isAddendum() ? 'Ya podés aplicar la adenda.' : 'Ya podés activar el contrato.' }}
+          }
+        </div>
+
+        @if (editable()) {
+          <div class="row actions">
+            <button mat-stroked-button (click)="validateAll()" [disabled]="busy() || pending() === 0"
+              matTooltip="Valida las sugerencias con cita verificada y confianza ≥ {{ (c.validate_all_threshold ?? 0.85) * 100 }} %">
+              <mat-icon>done_all</mat-icon>Validar todo lo verificado con alta confianza
+            </button>
+            <button mat-button (click)="showManual.set(!showManual())"><mat-icon>edit_note</mat-icon>{{ showManual() ? 'Ocultar carga manual' : 'Carga manual' }}</button>
+            @if (doc()?.has_text || c.scanned) {
+              <button mat-button (click)="reextract()"><mat-icon>refresh</mat-icon>Reintentar extracción</button>
+            }
+            <span class="spacer"></span>
+            <button mat-flat-button color="primary" (click)="activate()" [disabled]="busy() || missing().length > 0"
+              [matTooltip]="missing().length ? 'Faltan: ' + missing().join(', ') : ''">
+              <mat-icon>{{ isAddendum() ? 'merge' : 'play_arrow' }}</mat-icon>{{ isAddendum() ? 'Aplicar adenda' : 'Activar contrato' }}
+            </button>
+          </div>
+        } @else {
+          <div class="ok-box">Este contrato ya no está pendiente de validación. Los cambios se hacen desde "Editar" en el detalle.</div>
+        }
+      </div>
+
+      <div class="panel-body">
+        @if (showManual() && editable()) {
+          <div class="card manual">
+            <h3>Carga manual</h3>
+            <p class="muted small">Lo que guardes acá queda validado por vos (también reemplaza las partes y el inmueble).</p>
+            <app-contract-form [initial]="c" [saving]="busy()" submitLabel="Guardar datos" (submitted)="saveManual($event)" />
+          </div>
+        }
+
+        @for (g of groups(); track g.key) {
+          <h2 class="group-title">{{ g.label }}</h2>
+          @for (a of g.items; track a.id) {
+            <app-assertion-row [assertion]="a" [def]="schema()?.fields?.[a.field] ?? null" [critical]="isCritical(a)"
+              [scanned]="!!c.scanned" [readonly]="!editable()" [currency]="a.field === 'deposit_amount' ? (c.fields['deposit_currency'] + '') : c.rent_currency"
+              (review)="onReview($event)" (quote)="showQuote($event)" />
+          }
+          @for (m of g.missing; track m.key) {
+            <div class="missing">
+              <mat-icon class="crit">priority_high</mat-icon>
+              <div class="grow"><strong>{{ m.label }}</strong> <span class="muted">— no se encontró en el documento.</span></div>
+              @if (editable()) {
+                @if (m.key.includes('.')) {
+                  <button mat-button (click)="showManual.set(true)">Cargar a mano</button>
+                } @else {
+                  <button mat-button (click)="showManual.set(true)">Cargar valor</button>
+                  <button mat-button (click)="markNotInformed(m.key)">No figura en el contrato</button>
+                }
+              }
+            </div>
+          }
+        } @empty {
+          @if (!showManual()) {
+            <div class="empty card">No hay datos extraídos. Usá la <button type="button" class="link-btn" (click)="showManual.set(true)">carga manual</button>.</div>
+          }
+        }
+      </div>
+    </section>
+  </div>
+}

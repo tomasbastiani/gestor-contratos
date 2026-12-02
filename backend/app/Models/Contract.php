@@ -54,7 +54,8 @@ class Contract extends Model
         'adjustment_frequency_months', 'adjustment_pct', 'first_adjustment_date', 'insurance_end_date',
     ];
 
-    protected $guarded = ['id', 'company_id'];
+    // company_id se asigna solo desde código interno (nunca desde el request).
+    protected $guarded = ['id'];
 
     protected $casts = [
         'signed_date' => 'date',
@@ -74,6 +75,12 @@ class Contract extends Model
         'payment_day' => 'integer',
         'adjustment_frequency_months' => 'integer',
         'notice_days' => 'integer',
+        'ai_tokens_in' => 'integer',
+        'ai_tokens_out' => 'integer',
+        'company_id' => 'integer',
+        'responsible_user_id' => 'integer',
+        'property_id' => 'integer',
+        'parent_contract_id' => 'integer',
     ];
 
     public function property(): BelongsTo

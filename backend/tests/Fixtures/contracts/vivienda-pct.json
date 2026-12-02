@@ -1,0 +1,49 @@
+{
+    "fields": {
+        "contract_type": "vivienda",
+        "signed_date": "2025-10-23",
+        "start_date": "2025-11-01",
+        "end_date": "2026-10-31",
+        "duration_months": 12,
+        "rent_amount": "480000.00",
+        "rent_currency": "ARS",
+        "payment_day": 10,
+        "adjustment_type": "fixed_pct",
+        "adjustment_index": null,
+        "adjustment_frequency_months": 3,
+        "adjustment_pct": "8.0000",
+        "deposit_amount": "480000.00",
+        "deposit_currency": "ARS",
+        "guarantee_type": "recibo_sueldo",
+        "insurance_policy_number": null,
+        "insurance_end_date": null,
+        "notice_days": null,
+        "jurisdiction": "Villa Ficción"
+    },
+    "parties": [
+        {
+            "role": "locador",
+            "full_name": "Diego Ejemplo Sosa",
+            "document_type": "DNI",
+            "document_number": "22333444"
+        },
+        {
+            "role": "locatario",
+            "full_name": "Elena Ficción Ruiz",
+            "document_type": "DNI",
+            "document_number": "35666777"
+        },
+        {
+            "role": "garante",
+            "full_name": "Federico Garante Díaz",
+            "document_type": "DNI",
+            "document_number": "28999000"
+        }
+    ],
+    "property": {
+        "address_line": "Calle Imaginaria 80",
+        "unit": "2",
+        "city": "Villa Ficción",
+        "province": "Provincia Ejemplo"
+    }
+}

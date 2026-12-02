@@ -1,0 +1,43 @@
+{
+    "fields": {
+        "contract_type": "comercial",
+        "signed_date": "2024-12-20",
+        "start_date": "2025-01-01",
+        "end_date": "2027-12-31",
+        "duration_months": 36,
+        "rent_amount": "1800.00",
+        "rent_currency": "USD",
+        "payment_day": 5,
+        "adjustment_type": "none",
+        "adjustment_index": null,
+        "adjustment_frequency_months": null,
+        "adjustment_pct": null,
+        "deposit_amount": "3600.00",
+        "deposit_currency": "USD",
+        "guarantee_type": "seguro_caucion",
+        "insurance_policy_number": "CAU-2025-004512",
+        "insurance_end_date": "2026-02-04",
+        "notice_days": 60,
+        "jurisdiction": "Villa Ficción"
+    },
+    "parties": [
+        {
+            "role": "locador",
+            "full_name": "Inversiones Ficticias SA",
+            "document_type": "CUIT",
+            "document_number": "30-71555444-1"
+        },
+        {
+            "role": "locatario",
+            "full_name": "Carla Simulada Gómez",
+            "document_type": "CUIT",
+            "document_number": "27-28444556-8"
+        }
+    ],
+    "property": {
+        "address_line": "Calle del Comercio Ficticio 1550",
+        "unit": "local 4",
+        "city": "Villa Ficción",
+        "province": "Provincia Ejemplo"
+    }
+}

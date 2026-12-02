@@ -83,15 +83,18 @@ return [
             'api_key' => env('ANTHROPIC_API_KEY'),
             'model' => env('AI_MODEL'),
             'base_url' => env('ANTHROPIC_BASE_URL', 'https://api.anthropic.com'),
-            'version' => env('ANTHROPIC_VERSION', '2023-06-01'),
-            'max_tokens' => (int) env('AI_MAX_TOKENS', 8000),
-            'timeout' => (int) env('AI_TIMEOUT', 180),
+            'version' => env('ANTHROPIC_VERSION', '2026-10-21'),
+            'max_tokens' => (int) env('AI_MAX_TOKENS', 16000),
+            'effort' => env('AI_EFFORT', 'medium'),
+            // Fallback del lado del servidor ante rechazos ("default" o vacío para desactivar).
+            'fallbacks' => env('AI_FALLBACKS', 'default'),
+            'timeout' => (int) env('AI_TIMEOUT', 300),
             // Límites de PDF como documento (verificar en la documentación oficial).
-            'pdf_max_pages' => (int) env('AI_PDF_MAX_PAGES', 100),
-            'pdf_max_mb' => (int) env('AI_PDF_MAX_MB', 32),
+            'pdf_max_pages' => (int) env('AI_PDF_MAX_PAGES', 600),
+            'pdf_max_mb' => (int) env('AI_PDF_MAX_MB', 24), // el límite de 32 MB es por request (base64 suma ~33 %)
         ],
         // Precios en USD por millón de tokens (para estimar costos).
-        'price_input_per_mtok' => env('AI_PRICE_INPUT_PER_MTOK', '3'),
-        'price_output_per_mtok' => env('AI_PRICE_OUTPUT_PER_MTOK', '15'),
+        'price_input_per_mtok' => env('AI_PRICE_INPUT_PER_MTOK', '4'),
+        'price_output_per_mtok' => env('AI_PRICE_OUTPUT_PER_MTOK', '20'),
     ],
 ];
