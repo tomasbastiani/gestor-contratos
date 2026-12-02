@@ -1,0 +1,16 @@
+# Backend
+backend/vendor/
+backend/.env
+backend/storage/app/private/
+backend/storage/logs/*.log
+backend/.phpunit.result.cache
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+# SO / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/
