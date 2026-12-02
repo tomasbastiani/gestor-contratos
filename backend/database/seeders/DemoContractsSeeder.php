@@ -46,6 +46,11 @@ class DemoContractsSeeder extends Seeder
             $add->assertions()->where('field', 'like', 'parties[%')->update(['status' => 'rejected', 'validated_by' => $agent->id, 'validated_at' => now()]);
             app(ContractActivator::class)->activate($add->fresh(), $agent->id);
 
+            // Eventos anteriores a hoy: se dan por hechos (eran previos al uso del sistema).
+            \App\Models\ContractEvent::whereIn('contract_id', [$c1->id, $c2->id, $c4->id])
+                ->where('status', 'pending')->whereDate('due_date', '<', now()->toDateString())
+                ->update(['status' => 'done', 'done_at' => now(), 'notes' => 'Anterior a la carga en el sistema (datos de demo)']);
+
             // PDF escaneado: queda en "Requiere carga manual".
             $this->make($company, $owner, 'escaneado', SampleContracts::scannedPdf(), 'Contrato escaneado.pdf');
         });

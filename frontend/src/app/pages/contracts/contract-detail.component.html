@@ -17,10 +17,15 @@
         @if (c.status === 'to_validate' || c.status === 'draft') {
           <a mat-flat-button color="primary" [routerLink]="['/contratos', c.id, 'validar']"><mat-icon>fact_check</mat-icon>Validar datos</a>
         }
+        @if (isLive() && c.relation !== 'addendum') {
+          <button mat-flat-button color="primary" (click)="adjust()"><mat-icon>trending_up</mat-icon>Registrar ajuste</button>
+        }
         <button mat-stroked-button (click)="edit()" [disabled]="c.status === 'extracting'"><mat-icon>edit</mat-icon>Editar</button>
         <button mat-icon-button [matMenuTriggerFor]="more" aria-label="Más acciones"><mat-icon>more_vert</mat-icon></button>
         <mat-menu #more="matMenu">
-          @if (isLive() || c.status === 'expired') {
+          @if ((isLive() || c.status === 'expired') && c.relation !== 'addendum') {
+            <button mat-menu-item (click)="actions.renew(c.id)"><mat-icon>autorenew</mat-icon>Renovar</button>
+            <button mat-menu-item (click)="actions.uploadAddendum(c.id)"><mat-icon>note_add</mat-icon>Subir adenda</button>
             <button mat-menu-item (click)="terminate()"><mat-icon>block</mat-icon>Registrar rescisión</button>
           }
           @if (auth.isOwner() && !isLive()) {
@@ -95,6 +100,9 @@
       <!-- Ajustes y montos -->
       <mat-tab label="Ajustes y montos">
         <div class="tab">
+          @if (isLive() && c.relation !== 'addendum') {
+            <div class="row tab-actions"><button mat-stroked-button (click)="adjust()"><mat-icon>trending_up</mat-icon>Registrar ajuste</button></div>
+          }
           @if (c.rent_history.length) {
             <div class="table-wrap">
               <table class="simple">

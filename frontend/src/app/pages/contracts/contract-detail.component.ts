@@ -122,6 +122,15 @@ export class ContractDetailComponent implements OnInit {
       });
   }
 
+  adjust(): void {
+    this.actions.adjust(this.c()!).subscribe((r) => {
+      if (r) {
+        this.notify.ok('Ajuste registrado.');
+        this.c.set(r);
+      }
+    });
+  }
+
   terminate(): void {
     this.dialog.open(TerminateDialogComponent, { data: this.c()!.id, width: '480px' }).afterClosed().subscribe((r) => {
       if (r) {

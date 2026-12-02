@@ -14,7 +14,11 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        // Avisos diarios (sin el scheduler corriendo no hay avisos).
+        $schedule->command('contracts:daily-alerts')
+            ->dailyAt(config('contracts.daily_alerts_time', '08:00'))
+            ->timezone(config('app.timezone'))
+            ->withoutOverlapping();
     }
 
     /**

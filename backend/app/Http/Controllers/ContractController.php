@@ -6,6 +6,7 @@ use App\Http\Requests\ContractDataRequest;
 use App\Http\Requests\ContractUploadRequest;
 use App\Models\Contract;
 use App\Models\UploadBatch;
+use App\Services\ContractLifecycle;
 use App\Services\ContractPresenter;
 use App\Services\ContractUploadService;
 use App\Services\ContractWriter;
@@ -136,9 +137,10 @@ class ContractController extends Controller
         return response()->json(['data' => $this->presenter->detail($contract->fresh())]);
     }
 
-    /** Hook para regenerar eventos cuando cambian campos relevantes (etapa 5). */
+    /** Regenera eventos cuando cambian campos validados relevantes. */
     protected function afterFieldsChanged(Contract $contract, array $changed): void
     {
+        app(ContractLifecycle::class)->fieldsChanged($contract->fresh(), $changed, auth()->id());
     }
 
     public function destroy(Request $request, Contract $contract): JsonResponse
@@ -199,7 +201,10 @@ class ContractController extends Controller
             $contract->save();
             $contract->setStatus('terminated', $request->user()->id, 'Rescisión registrada');
             // Los eventos pendientes futuros ya no aplican.
-            $contract->events()->where('status', 'pending')->update(['status' => 'dismissed', 'notes' => 'Contrato rescindido']);
+            $contract->events()->where('status', 'pending')->where('type', '!=', 'deposit_return')
+                ->update(['status' => 'dismissed', 'notes' => 'Contrato rescindido']);
+            // El depósito se devuelve al desocupar: se mueve a la fecha de rescisión.
+            $contract->events()->where('status', 'pending')->where('type', 'deposit_return')->update(['due_date' => $data['date']]);
         });
 
         return response()->json(['data' => $this->presenter->detail($contract->fresh())]);

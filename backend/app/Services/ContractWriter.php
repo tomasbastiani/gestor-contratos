@@ -64,7 +64,15 @@ class ContractWriter
 
             // Si cambió el monto inicial antes de activar, se refleja en el historial.
             if (in_array('rent_amount', $changed, true) || in_array('rent_currency', $changed, true)) {
-                $this->syncInitialRent($contract, $userId);
+                if ($contract->isLive() && $contract->rent_amount !== null) {
+                    // Contrato vigente: el cambio directo queda como ajuste manual desde hoy.
+                    RentHistory::create([
+                        'contract_id' => $contract->id, 'amount' => $contract->rent_amount, 'currency' => $contract->rent_currency,
+                        'valid_from' => now()->toDateString(), 'reason' => 'manual', 'notes' => 'Edición directa del monto', 'created_by' => $userId,
+                    ]);
+                } else {
+                    $this->syncInitialRent($contract, $userId);
+                }
             }
 
             return $changed;

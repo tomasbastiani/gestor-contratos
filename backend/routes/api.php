@@ -7,6 +7,7 @@ use App\Http\Controllers\ContractDocumentController;
 use App\Http\Controllers\ContractNoteController;
 use App\Http\Controllers\PartyController;
 use App\Http\Controllers\PropertyController;
+use App\Http\Controllers\RentAdjustmentController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ValidationController;
 use Illuminate\Support\Facades\Route;
@@ -58,5 +59,10 @@ Route::prefix('v1')->group(function () {
         Route::post('contracts/{contract}/activate', [ValidationController::class, 'activate']);
         Route::get('contracts/{contract}/activate/preview', [ValidationController::class, 'activationPreview']);
         Route::post('contracts/{contract}/extract', [ValidationController::class, 'extract']);
+
+        // Ajustes y renovaciones
+        Route::get('contracts/{contract}/rent-adjustments/preview', [RentAdjustmentController::class, 'preview']);
+        Route::post('contracts/{contract}/rent-adjustments', [RentAdjustmentController::class, 'store']);
+        Route::post('contracts/{contract}/renew', [RentAdjustmentController::class, 'renew']);
     });
 });

@@ -16,6 +16,14 @@ class ActivationTest extends TestCase
     {
         parent::setUp();
         Storage::fake('private');
+        // Los contratos de ejemplo se generan con fecha de referencia fija.
+        \Carbon\Carbon::setTestNow($this->sampleDate.' 10:00:00');
+    }
+
+    protected function tearDown(): void
+    {
+        \Carbon\Carbon::setTestNow();
+        parent::tearDown();
     }
 
     public function test_cannot_activate_without_validated_critical_fields(): void
@@ -42,7 +50,7 @@ class ActivationTest extends TestCase
         $this->assertNotNull($res->json('data.property'));
 
         $this->postJson("/api/v1/contracts/{$contract->id}/activate")->assertOk()
-            ->assertJsonPath('data.status', 'active')
+            ->assertJsonPath('data.status', 'ending_soon')
             ->assertJsonPath('data.rent_history.0.reason', 'initial');
     }
 
@@ -82,7 +90,7 @@ class ActivationTest extends TestCase
         foreach ($contract->assertions()->whereIn('field', ['start_date', 'end_date'])->get() as $a) {
             $this->patchJson("/api/v1/assertions/{$a->id}", ['status' => 'validated'])->assertOk();
         }
-        $this->postJson("/api/v1/contracts/{$contract->id}/activate")->assertOk()->assertJsonPath('data.status', 'active');
+        $this->postJson("/api/v1/contracts/{$contract->id}/activate")->assertOk()->assertJsonPath('data.status', 'ending_soon');
     }
 
     public function test_rejecting_and_isolation_of_assertions(): void
