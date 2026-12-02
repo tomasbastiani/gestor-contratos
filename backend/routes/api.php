@@ -5,6 +5,7 @@ use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\ContractController;
 use App\Http\Controllers\ContractDocumentController;
 use App\Http\Controllers\ContractNoteController;
+use App\Http\Controllers\CsvImportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\NotificationController;
@@ -36,6 +37,14 @@ Route::prefix('v1')->group(function () {
         Route::middleware('role:owner')->group(function () {
             Route::put('company', [CompanyController::class, 'update']);
             Route::apiResource('users', UserController::class);
+
+            // Importación CSV
+            Route::get('csv-imports/template', [CsvImportController::class, 'template']);
+            Route::get('csv-imports', [CsvImportController::class, 'index']);
+            Route::post('csv-imports', [CsvImportController::class, 'store']);
+            Route::get('csv-imports/{csvImport}', [CsvImportController::class, 'show']);
+            Route::post('csv-imports/{csvImport}/apply', [CsvImportController::class, 'apply']);
+            Route::post('csv-imports/{csvImport}/rollback', [CsvImportController::class, 'rollback']);
         });
 
         // Inmuebles y personas

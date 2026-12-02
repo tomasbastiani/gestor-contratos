@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/guards';
+import { authGuard, guestGuard, ownerGuard } from './core/guards';
 import { ShellComponent } from './layout/shell.component';
 import { LoginComponent } from './pages/auth/login.component';
 import { RegisterComponent } from './pages/auth/register.component';
@@ -52,6 +52,12 @@ export const routes: Routes = [
         path: 'carga',
         title: 'Cargar contratos',
         loadComponent: () => import('./pages/upload/upload.component').then((m) => m.UploadComponent),
+      },
+      {
+        path: 'importar',
+        title: 'Importar CSV',
+        canActivate: [ownerGuard],
+        loadComponent: () => import('./pages/csv-import/csv-import.component').then((m) => m.CsvImportComponent),
       },
       {
         path: 'inmuebles',

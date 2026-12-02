@@ -12,7 +12,7 @@ class UploadBatch extends Model
 
     protected $fillable = ['company_id', 'user_id', 'files_total', 'files_done', 'files_failed', 'status', 'items'];
 
-    protected $casts = ['items' => 'array'];
+    protected $casts = ['items' => 'array', 'files_total' => 'integer', 'files_done' => 'integer', 'files_failed' => 'integer'];
 
     public function contracts(): HasMany
     {

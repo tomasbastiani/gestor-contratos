@@ -12,6 +12,7 @@ import { Subject, Subscription, debounceTime, switchMap, timer } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ContractRow, ContractsService, UploadBatch } from '../../core/contracts.service';
 import { NotifyService } from '../../shared/notify.service';
+import { AuthService } from '../../core/auth.service';
 import { apiErrorMessage } from '../../shared/errors';
 
 const STATE_LABELS: Record<string, string> = {
@@ -32,7 +33,10 @@ const STATE_LABELS: Record<string, string> = {
   ],
   template: `
     <div class="page narrow">
-      <div class="page-header"><h1>Cargar contratos</h1></div>
+      <div class="page-header">
+        <h1>Cargar contratos</h1>
+        @if (auth.isOwner()) { <a mat-stroked-button routerLink="/importar"><mat-icon>table_view</mat-icon>Importar desde Excel (CSV)</a> }
+      </div>
 
       <div class="drop card" [class.over]="dragOver()" (dragover)="$event.preventDefault(); dragOver.set(true)"
            (dragleave)="dragOver.set(false)" (drop)="onDrop($event)" (click)="input.click()" (keydown.enter)="input.click()" tabindex="0">
@@ -120,6 +124,7 @@ export class UploadComponent implements OnDestroy {
   private svc = inject(ContractsService);
   private notify = inject(NotifyService);
   private route = inject(ActivatedRoute);
+  auth = inject(AuthService);
   maxMb = 20;
   stateLabels = STATE_LABELS;
   files = signal<File[]>([]);
