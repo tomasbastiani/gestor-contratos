@@ -1,0 +1,37 @@
+.title { flex: 1; min-width: 260px; }
+.title h1 { margin: 2px 0 6px; font-size: 22px; font-weight: 500; }
+.crumbs { font-size: 12px; }
+.meta { gap: 6px; }
+.tab { padding: 16px 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi .big { font-size: 18px; font-weight: 500; margin-top: 4px; }
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.group h3 { margin: 0 0 8px; font-size: 15px; }
+dl { margin: 0; display: grid; grid-template-columns: minmax(110px, 40%) 1fr; gap: 4px 10px; font-size: 13px; }
+dt { color: var(--muted); }
+dd { margin: 0; white-space: pre-wrap; word-break: break-word; }
+table.simple { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.simple th, table.simple td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+table.simple th { font-weight: 500; color: var(--muted); background: #fafafa; }
+tr.done td { color: var(--muted); }
+.quote { max-width: 380px; }
+.quote a { color: #283593; }
+.bad-text { color: var(--bad); }
+.ok-text { color: var(--ok); }
+.docs { display: grid; grid-template-columns: 300px 1fr; gap: 12px; height: calc(100vh - 260px); min-height: 480px; }
+.doc-list { overflow: auto; }
+.doc-item { display: flex; gap: 8px; align-items: center; padding: 8px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; }
+.doc-item.sel { background: #e8eaf6; border-color: #c5cae9; }
+.doc-info { flex: 1; min-width: 0; }
+.doc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.attach { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+.attach .kind { width: 120px; }
+.viewer { min-height: 0; }
+.note-form { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+.note { margin-top: 8px; }
+.note-body { white-space: pre-wrap; margin-top: 4px; }
+.del { margin-left: 8px; }
+@media (max-width: 900px) {
+  .docs { grid-template-columns: 1fr; height: auto; }
+  .viewer { height: 70vh; }
+}

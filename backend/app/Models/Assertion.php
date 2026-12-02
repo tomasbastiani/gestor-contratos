@@ -18,6 +18,7 @@ class Assertion extends Model
     ];
 
     protected $casts = [
+        'contract_id' => 'integer',
         'value' => 'array',
         'previous_value' => 'array',
         'quote_verified' => 'boolean',

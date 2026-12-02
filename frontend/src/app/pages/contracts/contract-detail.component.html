@@ -1,0 +1,265 @@
+@if (loading() && !c()) { <mat-progress-bar mode="indeterminate" /> }
+@if (c(); as c) {
+  <div class="page">
+    <div class="page-header">
+      <div class="title">
+        <div class="crumbs"><a routerLink="/contratos">Contratos</a> ›</div>
+        <h1>{{ c.label }}</h1>
+        <div class="row meta">
+          <span class="chip status-{{ c.status }}">{{ c.status | label: statusLabels }}</span>
+          @if (c.relation === 'addendum') { <span class="chip info">Adenda de <a [routerLink]="['/contratos', c.parent?.id]">#{{ c.parent?.id }}</a></span> }
+          @if (c.relation === 'renewal' && c.parent) { <span class="chip info">Renovación de <a [routerLink]="['/contratos', c.parent.id]">#{{ c.parent.id }}</a></span> }
+          @if (c.contract_type) { <span class="chip">{{ c.contract_type | label: typeLabels }}</span> }
+          <span class="muted small">Contrato #{{ c.id }} · Responsable: {{ c.responsible?.name || 'sin asignar' }}</span>
+        </div>
+      </div>
+      <div class="row actions">
+        @if (c.status === 'to_validate' || c.status === 'draft') {
+          <a mat-flat-button color="primary" [routerLink]="['/contratos', c.id, 'validar']"><mat-icon>fact_check</mat-icon>Validar datos</a>
+        }
+        <button mat-stroked-button (click)="edit()" [disabled]="c.status === 'extracting'"><mat-icon>edit</mat-icon>Editar</button>
+        <button mat-icon-button [matMenuTriggerFor]="more" aria-label="Más acciones"><mat-icon>more_vert</mat-icon></button>
+        <mat-menu #more="matMenu">
+          @if (isLive() || c.status === 'expired') {
+            <button mat-menu-item (click)="terminate()"><mat-icon>block</mat-icon>Registrar rescisión</button>
+          }
+          @if (auth.isOwner() && !isLive()) {
+            <button mat-menu-item (click)="remove()"><mat-icon>delete</mat-icon>Eliminar contrato</button>
+          }
+        </mat-menu>
+      </div>
+    </div>
+
+    @if (c.requires_manual_entry) {
+      <div class="warn-box">Documento escaneado: requiere carga manual. Abrí <a [routerLink]="['/contratos', c.id, 'validar']">Validar datos</a> para cargar los campos junto al PDF.</div>
+    }
+    @if (c.extraction.error) { <div class="error-box">{{ c.extraction.error }}</div> }
+
+    <mat-tab-group [selectedIndex]="tabIndex()" (selectedIndexChange)="tabIndex.set($event)" animationDuration="0ms">
+      <!-- Resumen -->
+      <mat-tab label="Resumen">
+        <div class="tab">
+          <div class="cards">
+            <div class="card kpi">
+              <div class="muted small">Monto vigente</div>
+              <div class="big">{{ c.rent_amount | money: c.rent_currency }}</div>
+            </div>
+            <div class="card kpi">
+              <div class="muted small">Vigencia</div>
+              <div class="big">{{ c.start_date | dateAr }} – {{ c.end_date | dateAr }}</div>
+              @if (daysLeft() !== null && isLive()) {
+                <div class="small" [class.bad-text]="daysLeft()! <= 30">{{ daysLeft()! >= 0 ? 'Faltan ' + daysLeft() + ' días' : 'Venció hace ' + -daysLeft()! + ' días' }}</div>
+              }
+            </div>
+            <div class="card kpi">
+              <div class="muted small">Inmueble</div>
+              <div class="big">{{ c.property?.label || 'Sin inmueble' }}</div>
+            </div>
+          </div>
+          @if (c.terminated_at) {
+            <div class="warn-box">Rescindido el {{ c.terminated_at | dateAr }}: {{ c.termination_reason }}</div>
+          }
+          <div class="groups">
+            @for (g of summaryGroups(); track g.label) {
+              <div class="card group">
+                <h3>{{ g.label }}</h3>
+                <dl>
+                  @for (it of g.items; track it.key) {
+                    <dt>{{ it.label }}</dt><dd>{{ it.text }}</dd>
+                  }
+                </dl>
+              </div>
+            } @empty { <div class="empty">Todavía no hay datos validados. Usá "Validar datos" o "Editar".</div> }
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Partes -->
+      <mat-tab label="Partes">
+        <div class="tab">
+          @if (c.parties.length) {
+            <div class="table-wrap">
+              <table class="simple">
+                <thead><tr><th>Rol</th><th>Nombre</th><th>Documento</th><th>Contacto</th></tr></thead>
+                <tbody>
+                  @for (p of c.parties; track p.id + p.role) {
+                    <tr><td>{{ p.role | label: roleLabels }}</td><td>{{ p.full_name }}</td><td>{{ p.document_type }} {{ p.document_number || '—' }}</td><td>{{ p.email || '' }} {{ p.phone || '' }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else { <div class="empty">Todavía no hay partes validadas.</div> }
+        </div>
+      </mat-tab>
+
+      <!-- Ajustes y montos -->
+      <mat-tab label="Ajustes y montos">
+        <div class="tab">
+          @if (c.rent_history.length) {
+            <div class="table-wrap">
+              <table class="simple">
+                <thead><tr><th>Desde</th><th>Monto</th><th>Motivo</th><th>Detalle</th><th>Cargado por</th></tr></thead>
+                <tbody>
+                  @for (r of c.rent_history; track r.id) {
+                    <tr>
+                      <td>{{ r.valid_from | dateAr }}</td>
+                      <td>{{ r.amount | money: r.currency }}</td>
+                      <td>{{ reasonLabels[r.reason] || r.reason }}</td>
+                      <td class="small">
+                        @if (r.index_name) { {{ r.index_name }}: {{ r.index_from_value }} → {{ r.index_to_value }} }
+                        @if (r.pct_applied) { ({{ r.pct_applied }} %) }
+                        {{ r.notes || '' }}
+                      </td>
+                      <td class="small">{{ r.created_by || '—' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else { <div class="empty">Sin historial de montos.</div> }
+        </div>
+      </mat-tab>
+
+      <!-- Eventos -->
+      <mat-tab label="Eventos">
+        <div class="tab">
+          @if (c.events.length) {
+            <div class="table-wrap">
+              <table class="simple">
+                <thead><tr><th>Fecha</th><th>Tipo</th><th>Detalle</th><th>Estado</th></tr></thead>
+                <tbody>
+                  @for (e of c.events; track e.id) {
+                    <tr [class.done]="e.status !== 'pending'">
+                      <td>{{ e.due_date | dateAr }}</td>
+                      <td>{{ e.type | label: eventLabels }}</td>
+                      <td>{{ e.title }} @if (e.notes) { <div class="muted small">{{ e.notes }}</div> }</td>
+                      <td>{{ e.status === 'pending' ? 'Pendiente' : e.status === 'done' ? 'Hecho' : 'Descartado' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else { <div class="empty">Los eventos se generan al activar el contrato.</div> }
+        </div>
+      </mat-tab>
+
+      <!-- Documentos -->
+      <mat-tab label="Documentos">
+        <div class="tab docs">
+          <div class="doc-list">
+            @for (d of c.documents; track d.id) {
+              <div class="doc-item" tabindex="0" role="button" [class.sel]="d.id === selectedDocId()" (click)="selectDoc(d.id)" (keydown.enter)="selectDoc(d.id)">
+                <mat-icon>{{ d.has_file ? 'picture_as_pdf' : 'block' }}</mat-icon>
+                <div class="doc-info">
+                  <div class="doc-name">{{ d.original_name }}</div>
+                  <div class="muted small">{{ kindLabels[d.kind] || d.kind }} · {{ d.pages || '?' }} pág. · {{ d.created_at | dateTimeAr }}
+                    @if (!d.has_text) { · <span class="bad-text">sin texto</span> }
+                    @if (!d.has_file) { · PDF eliminado }</div>
+                </div>
+                @if (auth.isOwner() && d.has_file) {
+                  <button mat-icon-button (click)="deleteDoc(d.id); $event.stopPropagation()" matTooltip="Eliminar PDF original (conserva los datos)"><mat-icon>delete_outline</mat-icon></button>
+                }
+              </div>
+            } @empty { <div class="empty">Sin documentos.</div> }
+            <div class="attach">
+              <button mat-stroked-button (click)="fileInput.click()"><mat-icon>attach_file</mat-icon>Adjuntar PDF</button>
+              <mat-form-field class="kind">
+                <mat-select [(ngModel)]="attachKind">
+                  <mat-option value="contract">Contrato</mat-option>
+                  <mat-option value="addendum">Adenda</mat-option>
+                  <mat-option value="insurance">Póliza</mat-option>
+                  <mat-option value="other">Otro</mat-option>
+                </mat-select>
+              </mat-form-field>
+              <input #fileInput type="file" accept="application/pdf" hidden (change)="attach($event, attachKind)" />
+            </div>
+          </div>
+          <div class="viewer">
+            @if (selectedDoc(); as d) {
+              <app-pdf-viewer [contractId]="c.id" [documentId]="d.id" [hasFile]="d.has_file" [page]="viewerPage()" [highlight]="viewerQuote()"
+                [fileName]="d.original_name" (pageChange)="viewerPage.set($event)" />
+            }
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Datos extraídos -->
+      <mat-tab label="Datos extraídos">
+        <div class="tab">
+          @if (c.extraction.driver) {
+            <p class="muted small">Extracción: {{ c.extraction.driver }} {{ c.extraction.version || '' }}
+              @if (c.extraction.overall_confidence) { · confianza global {{ pct(c.extraction.overall_confidence) }} }
+              @if (c.extraction.tokens_in) { · {{ c.extraction.tokens_in }} tokens de entrada, {{ c.extraction.tokens_out }} de salida }</p>
+          }
+          @for (w of c.extraction.warnings; track $index) { <div class="warn-box small">{{ w }}</div> }
+          @if (c.assertions.length) {
+            <div class="table-wrap">
+              <table class="simple">
+                <thead><tr><th>Campo</th><th>Valor</th><th>Cita</th><th>Confianza</th><th>Origen</th><th>Estado</th></tr></thead>
+                <tbody>
+                  @for (a of c.assertions; track a.id) {
+                    <tr>
+                      <td>{{ a.label }}</td>
+                      <td>{{ a.value_display }}</td>
+                      <td class="quote">
+                        @if (a.quote) {
+                          <button type="button" class="link-btn" (click)="showQuote(a)" matTooltip="Ver en el PDF">“{{ a.quote }}”</button>
+                          <div class="small">pág. {{ a.page_number }} · @if (a.quote_verified) { <span class="ok-text">cita verificada</span> } @else { <span class="bad-text">cita no encontrada</span> }</div>
+                        } @else { <span class="muted">—</span> }
+                      </td>
+                      <td><span class="chip {{ confidenceClass(a.confidence) }}">{{ pct(a.confidence) }}</span></td>
+                      <td>{{ sourceLabels[a.source] }}</td>
+                      <td>{{ assertionStatus[a.status] }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else { <div class="empty">Sin datos extraídos.</div> }
+        </div>
+      </mat-tab>
+
+      <!-- Notas -->
+      <mat-tab label="Notas">
+        <div class="tab">
+          <div class="note-form">
+            <mat-form-field class="full">
+              <mat-label>Nueva nota</mat-label>
+              <textarea matInput rows="2" [(ngModel)]="noteText"></textarea>
+            </mat-form-field>
+            <button mat-flat-button color="primary" (click)="addNote()" [disabled]="!noteText.trim()">Agregar nota</button>
+          </div>
+          @for (n of c.notes; track n.id) {
+            <div class="card note">
+              <div class="muted small">{{ n.user || 'Usuario' }} · {{ n.created_at | dateTimeAr }}
+                @if (n.user_id === auth.user()?.id || auth.isOwner()) { <button type="button" class="link-btn del" (click)="deleteNote(n.id)">Eliminar</button> }
+              </div>
+              <div class="note-body">{{ n.body }}</div>
+            </div>
+          } @empty { <div class="empty">Sin notas.</div> }
+        </div>
+      </mat-tab>
+
+      <!-- Historial -->
+      <mat-tab label="Historial">
+        <div class="tab">
+          <div class="table-wrap">
+            <table class="simple">
+              <thead><tr><th>Fecha</th><th>Cambio</th><th>Usuario</th><th>Comentario</th></tr></thead>
+              <tbody>
+                @for (h of c.status_history; track $index) {
+                  <tr>
+                    <td>{{ h.at | dateTimeAr }}</td>
+                    <td>{{ h.from ? (h.from | label: statusLabels) + ' → ' : '' }}{{ h.to | label: statusLabels }}</td>
+                    <td>{{ h.user }}</td>
+                    <td>{{ h.comment || '' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+}

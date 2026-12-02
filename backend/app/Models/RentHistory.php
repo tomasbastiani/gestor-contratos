@@ -16,6 +16,7 @@ class RentHistory extends Model
     ];
 
     protected $casts = [
+        'contract_id' => 'integer',
         'amount' => DecimalString::class.':2',
         'index_from_value' => DecimalString::class.':6',
         'index_to_value' => DecimalString::class.':6',

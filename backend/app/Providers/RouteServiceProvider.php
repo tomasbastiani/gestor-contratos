@@ -28,6 +28,10 @@ class RouteServiceProvider extends ServiceProvider
     {
         $this->configureRateLimiting();
 
+        Route::model('batch', \App\Models\UploadBatch::class);
+        Route::model('document', \App\Models\ContractDocument::class);
+        Route::model('note', \App\Models\ContractNote::class);
+
         $this->routes(function () {
             Route::middleware('api')
                 ->prefix('api')

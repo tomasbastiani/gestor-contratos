@@ -12,7 +12,8 @@ class ContractEvent extends Model
 
     protected $fillable = ['contract_id', 'type', 'due_date', 'title', 'details', 'status', 'done_by', 'done_at', 'notes'];
 
-    protected $casts = ['due_date' => 'date', 'details' => 'array', 'done_at' => 'datetime'];
+    protected $casts = [
+        'contract_id' => 'integer', 'due_date' => 'date', 'details' => 'array', 'done_at' => 'datetime'];
 
     public function contract(): BelongsTo
     {

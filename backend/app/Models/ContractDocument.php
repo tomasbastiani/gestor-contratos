@@ -10,7 +10,8 @@ class ContractDocument extends Model
 {
     protected $fillable = ['contract_id', 'kind', 'original_name', 'path', 'mime', 'size', 'sha256', 'pages', 'has_text', 'uploaded_by', 'file_deleted_at'];
 
-    protected $casts = ['has_text' => 'boolean', 'file_deleted_at' => 'datetime', 'size' => 'integer', 'pages' => 'integer'];
+    protected $casts = [
+        'contract_id' => 'integer', 'has_text' => 'boolean', 'file_deleted_at' => 'datetime', 'size' => 'integer', 'pages' => 'integer'];
 
     protected $hidden = ['path'];
 

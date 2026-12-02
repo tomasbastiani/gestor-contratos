@@ -9,6 +9,8 @@ class ContractNote extends Model
 {
     protected $fillable = ['contract_id', 'user_id', 'body'];
 
+    protected $casts = ['contract_id' => 'integer', 'user_id' => 'integer'];
+
     public function contract(): BelongsTo
     {
         return $this->belongsTo(Contract::class);

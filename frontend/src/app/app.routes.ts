@@ -12,7 +12,27 @@ export const routes: Routes = [
     component: ShellComponent,
     canActivate: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'inmuebles' },
+      { path: '', pathMatch: 'full', redirectTo: 'contratos' },
+      {
+        path: 'contratos',
+        title: 'Contratos',
+        loadComponent: () => import('./pages/contracts/contracts-list.component').then((m) => m.ContractsListComponent),
+      },
+      {
+        path: 'contratos/nuevo',
+        title: 'Alta manual',
+        loadComponent: () => import('./pages/contracts/contract-new.component').then((m) => m.ContractNewComponent),
+      },
+      {
+        path: 'contratos/:id',
+        title: 'Contrato',
+        loadComponent: () => import('./pages/contracts/contract-detail.component').then((m) => m.ContractDetailComponent),
+      },
+      {
+        path: 'carga',
+        title: 'Cargar contratos',
+        loadComponent: () => import('./pages/upload/upload.component').then((m) => m.UploadComponent),
+      },
       {
         path: 'inmuebles',
         title: 'Inmuebles',
