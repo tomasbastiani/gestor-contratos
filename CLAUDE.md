@@ -27,20 +27,25 @@ Instrucciones para el agente que construye y mantiene esta app.
 - Frontend: componentes standalone, signals, servicios por recurso, interceptor de token, guards por rol, Angular Material, visor de PDF con resaltado.
 - Formato: `./vendor/bin/pint` en PHP y ESLint en Angular antes de cada commit.
 
-## Comandos útiles (completar al instalar)
+## Comandos útiles
 ```
-# backend
+# backend (PHP 8.0 de XAMPP, Laravel 9)
 cd backend
-php artisan serve
-php artisan queue:work --timeout=300
-php artisan schedule:work
-php artisan test
-php artisan migrate:fresh --seed
+php artisan serve                       # API en http://localhost:8000
+php artisan queue:work --timeout=300    # extracción (cola database)
+php artisan schedule:work               # avisos diarios 8:00
+php artisan test                        # SQLite en memoria, sin red
+php artisan migrate:fresh --seed        # datos de demo
+php artisan contracts:daily-alerts      # avisos a mano (--date=AAAA-MM-DD)
+php artisan contracts:samples           # PDF de ejemplo + fixtures
+php artisan contracts:ai-cost           # costo de IA medido
+./vendor/bin/pint
 
-# frontend
+# frontend (Node 20.11, Angular 17)
 cd frontend
-ng serve
-ng test
+npx ng serve                            # http://localhost:4200 con proxy /api
+npx ng test --watch=false               # requiere Chrome (CHROME_BIN)
+npx ng lint
 ```
 
 ## Definición de terminado (por etapa)

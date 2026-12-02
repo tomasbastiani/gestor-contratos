@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccessLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\ContractController;
@@ -37,6 +38,8 @@ Route::prefix('v1')->group(function () {
         Route::middleware('role:owner')->group(function () {
             Route::put('company', [CompanyController::class, 'update']);
             Route::apiResource('users', UserController::class);
+
+            Route::get('access-logs', AccessLogController::class);
 
             // Importación CSV
             Route::get('csv-imports/template', [CsvImportController::class, 'template']);

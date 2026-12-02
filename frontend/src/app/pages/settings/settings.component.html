@@ -1,0 +1,141 @@
+<div class="page narrow">
+  <div class="page-header"><h1>Configuración</h1></div>
+  @if (!s()) { <mat-progress-bar mode="indeterminate" /> }
+  @if (s(); as s) {
+    <mat-tab-group animationDuration="0ms">
+      <mat-tab label="Empresa y alertas">
+        <div class="tab">
+          @if (error()) { <div class="error-box">{{ error() }}</div> }
+
+          <section class="card">
+            <h2>Datos de la empresa</h2>
+            <div class="grid-2">
+              <mat-form-field><mat-label>Nombre</mat-label><input matInput [(ngModel)]="s.name" /></mat-form-field>
+              <mat-form-field><mat-label>CUIT</mat-label><input matInput [(ngModel)]="s.cuit" /></mat-form-field>
+              <mat-form-field><mat-label>Dirección</mat-label><input matInput [(ngModel)]="s.address" /></mat-form-field>
+              <mat-form-field><mat-label>Teléfono</mat-label><input matInput [(ngModel)]="s.phone" /></mat-form-field>
+              <mat-form-field><mat-label>Email</mat-label><input matInput type="email" [(ngModel)]="s.email" /></mat-form-field>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>IA externa</h2>
+            <mat-slide-toggle [(ngModel)]="s.ai_enabled">Usar IA externa (Claude, de Anthropic) para extraer datos</mat-slide-toggle>
+            @if (!s.ai_available) {
+              <div class="warn-box small">No hay API key o modelo configurados en el servidor (<code>ANTHROPIC_API_KEY</code> y <code>AI_MODEL</code> en <code>.env</code>).
+                Mientras tanto se usa la extracción por reglas, sin IA.</div>
+            }
+            <div class="info small">
+              <p><strong>Qué datos se envían cuando está activada:</strong> el texto completo de cada contrato (con nombres, documentos, domicilios y montos)
+                o, si el PDF está escaneado, el PDF completo. Se envía a la API de Anthropic solo para extraer los datos; no se envían usuarios, notas ni otros contratos.</p>
+              <p><strong>Con la IA desactivada</strong> ningún dato sale de esta máquina: la extracción se hace con reglas y los escaneados se cargan a mano.</p>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>Anticipaciones de los avisos (días antes)</h2>
+            <p class="muted small">Separá los días con coma. Por ejemplo: 90, 60, 30. Usá 0 para avisar el mismo día.</p>
+            <div class="grid-2">
+              @for (t of eventTypes; track t) {
+                <mat-form-field><mat-label>{{ eventLabels[t] }}</mat-label><input matInput [(ngModel)]="alertText[t]" /></mat-form-field>
+              }
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>Campos críticos</h2>
+            <p class="muted small">Un contrato no se puede activar hasta que una persona valide estos campos.</p>
+            <div class="crit-grid">
+              @for (k of s.available_critical_fields; track k) {
+                <mat-checkbox [checked]="isCritical(k)" (change)="toggleCritical(k, $event.checked)">{{ criticalLabels[k] || k }}</mat-checkbox>
+              }
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>Validación y visibilidad</h2>
+            <mat-form-field>
+              <mat-label>Umbral para "Validar todo lo verificado"</mat-label>
+              <mat-select [(ngModel)]="s.validate_all_threshold">
+                <mat-option [value]="0.7">70 %</mat-option>
+                <mat-option [value]="0.8">80 %</mat-option>
+                <mat-option [value]="0.85">85 %</mat-option>
+                <mat-option [value]="0.9">90 %</mat-option>
+                <mat-option [value]="0.95">95 %</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <div><mat-slide-toggle [(ngModel)]="s.agents_see_only_assigned">Los operadores ven solo los contratos que tienen asignados</mat-slide-toggle></div>
+          </section>
+
+          <div class="row save"><span class="spacer"></span>
+            <button mat-flat-button color="primary" (click)="save()" [disabled]="saving()">Guardar configuración</button>
+          </div>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Usuarios">
+        <div class="tab">
+          <div class="table-wrap">
+            <table class="simple">
+              <thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Resumen diario</th><th>Activo</th></tr></thead>
+              <tbody>
+                @for (u of users(); track u.id) {
+                  <tr>
+                    <td>{{ u.name }}</td><td>{{ u.email }}</td>
+                    <td>
+                      <mat-select [value]="u.role" (selectionChange)="updateUser(u, { role: $event.value })" class="role">
+                        <mat-option value="owner">Dueño/a</mat-option><mat-option value="agent">Operador/a</mat-option>
+                      </mat-select>
+                    </td>
+                    <td><mat-slide-toggle [checked]="u.daily_digest" (change)="updateUser(u, { daily_digest: $event.checked })" /></td>
+                    <td><mat-slide-toggle [checked]="u.is_active" (change)="updateUser(u, { is_active: $event.checked })" /></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <section class="card new-user">
+            <h2>Nuevo usuario</h2>
+            @if (userError()) { <div class="error-box">{{ userError() }}</div> }
+            <div class="grid-2">
+              <mat-form-field><mat-label>Nombre</mat-label><input matInput [(ngModel)]="newUser.name" /></mat-form-field>
+              <mat-form-field><mat-label>Email</mat-label><input matInput type="email" [(ngModel)]="newUser.email" /></mat-form-field>
+              <mat-form-field><mat-label>Contraseña inicial (mín. 8)</mat-label><input matInput type="password" [(ngModel)]="newUser.password" autocomplete="new-password" /></mat-form-field>
+              <mat-form-field><mat-label>Rol</mat-label>
+                <mat-select [(ngModel)]="newUser.role"><mat-option value="agent">Operador/a</mat-option><mat-option value="owner">Dueño/a</mat-option></mat-select>
+              </mat-form-field>
+            </div>
+            <button mat-flat-button color="primary" (click)="createUser()" [disabled]="!newUser.name || !newUser.email || newUser.password.length < 8">Crear usuario</button>
+          </section>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Importación CSV">
+        <div class="tab">
+          <p>¿Tenés tus contratos en una planilla? Importalos con vista previa y posibilidad de revertir.</p>
+          <a mat-flat-button color="primary" routerLink="/importar"><mat-icon>table_view</mat-icon>Ir a importar desde Excel (CSV)</a>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Registro de accesos">
+        <div class="tab">
+          <p class="muted small">Cada vista o descarga de un PDF queda registrada (la IP se guarda solo como hash).</p>
+          <div class="table-wrap">
+            <table class="simple">
+              <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Contrato</th></tr></thead>
+              <tbody>
+                @for (l of logs(); track l.id) {
+                  <tr>
+                    <td>{{ l.created_at | dateTimeAr }}</td><td>{{ l.user || '—' }}</td><td>{{ actionLabels[l.action] || l.action }}</td>
+                    <td>@if (l.contract_id) { <a [routerLink]="['/contratos', l.contract_id]">{{ l.contract_label || '#' + l.contract_id }}</a> }</td>
+                  </tr>
+                } @empty { <tr><td colspan="4" class="muted">Todavía no hay accesos registrados.</td></tr> }
+              </tbody>
+            </table>
+            <mat-paginator [length]="logsTotal()" [pageSize]="50" [hidePageSize]="true" (page)="onLogsPage($event)" />
+          </div>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  }
+</div>

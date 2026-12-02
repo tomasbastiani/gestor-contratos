@@ -54,6 +54,12 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/upload/upload.component').then((m) => m.UploadComponent),
       },
       {
+        path: 'configuracion',
+        title: 'Configuración',
+        canActivate: [ownerGuard],
+        loadComponent: () => import('./pages/settings/settings.component').then((m) => m.SettingsComponent),
+      },
+      {
         path: 'importar',
         title: 'Importar CSV',
         canActivate: [ownerGuard],

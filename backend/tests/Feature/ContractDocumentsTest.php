@@ -175,6 +175,25 @@ class ContractDocumentsTest extends TestCase
         $this->getJson('/api/v1/contracts')->assertJsonCount(2, 'data');
     }
 
+    public function test_access_log_is_visible_to_owner_only_and_isolated(): void
+    {
+        $company = Company::factory()->create();
+        $owner = $this->makeUser('owner', $company);
+        $contract = $this->upload($owner, 'Contrato con registro de accesos.');
+        $doc = $contract->documents()->first();
+        $this->get("/api/v1/contracts/{$contract->id}/documents/{$doc->id}")->assertOk();
+
+        $this->getJson('/api/v1/access-logs')->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.action', 'view_document')
+            ->assertJsonPath('data.0.contract_id', $contract->id);
+
+        $this->actingAsUser($this->makeUser('agent', $company));
+        $this->getJson('/api/v1/access-logs')->assertForbidden();
+
+        $this->actingAsUser($this->makeUser('owner'));
+        $this->getJson('/api/v1/access-logs')->assertOk()->assertJsonCount(0, 'data');
+    }
+
     public function test_notes_and_termination_with_history(): void
     {
         $user = $this->actingAsUser($this->makeUser('agent'));
