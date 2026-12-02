@@ -1,1 +1,70 @@
-/* You can add global styles to this file, and also import other style files */
+@use '@angular/material' as mat;
+
+@include mat.core();
+
+$app-primary: mat.define-palette(mat.$indigo-palette, 700);
+$app-accent: mat.define-palette(mat.$teal-palette, A700);
+$app-warn: mat.define-palette(mat.$red-palette);
+
+$app-theme: mat.define-light-theme((
+  color: (primary: $app-primary, accent: $app-accent, warn: $app-warn),
+  typography: mat.define-typography-config(),
+  density: -1,
+));
+
+@include mat.all-component-themes($app-theme);
+
+:root {
+  --ok: #2e7d32;
+  --ok-bg: #e8f5e9;
+  --warn: #b26a00;
+  --warn-bg: #fff4e0;
+  --bad: #c62828;
+  --bad-bg: #fdecea;
+  --muted: #5f6368;
+  --border: #e0e0e0;
+  --surface: #ffffff;
+  --page: #f5f6f8;
+}
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, 'Helvetica Neue', sans-serif; background: var(--page); color: #1f2328; }
+
+.page { padding: 16px; max-width: 1400px; margin: 0 auto; box-sizing: border-box; }
+.page-header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.page-header h1 { margin: 0; font-size: 22px; font-weight: 500; flex: 1; }
+.spacer { flex: 1; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 16px; }
+.full { width: 100%; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+table.mat-mdc-table { width: 100%; }
+.empty { padding: 32px; text-align: center; color: var(--muted); }
+.error-box { background: var(--bad-bg); color: var(--bad); padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; }
+.warn-box { background: var(--warn-bg); color: var(--warn); padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; }
+.ok-box { background: var(--ok-bg); color: var(--ok); padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; }
+
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 500; white-space: nowrap; background: #eceff1; color: #37474f; }
+.chip.ok { background: var(--ok-bg); color: var(--ok); }
+.chip.warn { background: var(--warn-bg); color: var(--warn); }
+.chip.bad { background: var(--bad-bg); color: var(--bad); }
+.chip.info { background: #e3f2fd; color: #1565c0; }
+
+.status-draft, .status-extracting { background: #eceff1; color: #455a64; }
+.status-to_validate { background: #fff4e0; color: #b26a00; }
+.status-active { background: #e8f5e9; color: #2e7d32; }
+.status-ending_soon { background: #fff3e0; color: #e65100; }
+.status-expired { background: #fdecea; color: #c62828; }
+.status-terminated, .status-renewed { background: #ede7f6; color: #4527a0; }
+
+mark.hl { background: #ffeb3b; padding: 0 1px; }
+a { color: #283593; }
+.clickable { cursor: pointer; }
+.clickable:hover { background: #f5f5ff; }
+
+@media (max-width: 600px) {
+  .page { padding: 10px; }
+}
