@@ -12,7 +12,22 @@ export const routes: Routes = [
     component: ShellComponent,
     canActivate: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'contratos' },
+      {
+        path: '',
+        pathMatch: 'full',
+        title: 'Tablero',
+        loadComponent: () => import('./pages/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+      },
+      {
+        path: 'agenda',
+        title: 'Agenda',
+        loadComponent: () => import('./pages/agenda/agenda.component').then((m) => m.AgendaComponent),
+      },
+      {
+        path: 'buscar',
+        title: 'Búsqueda',
+        loadComponent: () => import('./pages/search/search.component').then((m) => m.SearchComponent),
+      },
       {
         path: 'contratos',
         title: 'Contratos',

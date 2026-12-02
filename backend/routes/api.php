@@ -5,9 +5,13 @@ use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\ContractController;
 use App\Http\Controllers\ContractDocumentController;
 use App\Http\Controllers\ContractNoteController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EventController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PartyController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\RentAdjustmentController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ValidationController;
 use Illuminate\Support\Facades\Route;
@@ -64,5 +68,13 @@ Route::prefix('v1')->group(function () {
         Route::get('contracts/{contract}/rent-adjustments/preview', [RentAdjustmentController::class, 'preview']);
         Route::post('contracts/{contract}/rent-adjustments', [RentAdjustmentController::class, 'store']);
         Route::post('contracts/{contract}/renew', [RentAdjustmentController::class, 'renew']);
+
+        // Eventos, búsqueda, dashboard y notificaciones
+        Route::get('events', [EventController::class, 'index']);
+        Route::patch('events/{event}', [EventController::class, 'update']);
+        Route::get('search', SearchController::class);
+        Route::get('dashboard', DashboardController::class);
+        Route::get('notifications', [NotificationController::class, 'index']);
+        Route::post('notifications/read', [NotificationController::class, 'read']);
     });
 });
