@@ -7,18 +7,17 @@
 
 ## 0. Reglas que no se negocian
 
-1. **No se usa Thalamus Core, el SDK de Thalamus ni ningún servicio de Thalamus.** No hay integraciones con ellos, ni MCP `thalamus-docs`, ni `doc.thalamus.global`. Si algún documento del brainstorm (`contexto-brainstorm-thalamus.md`, `arquitectura-final-*.md`, `profundizacion-*.md`) dice lo contrario, **no aplica**: no lo uses como guía. Todo se desarrolla nativamente con el stack de este documento.
-2. **Extracción con cita obligatoria.** Cada dato que extrae la IA trae la página y el fragmento literal del contrato de donde salió. El sistema verifica que la cita exista en el texto de esa página.
-3. **Solo los datos validados por una persona disparan alertas.** Lo extraído queda como *sugerido* hasta que un usuario lo confirma o corrige. Un contrato no pasa a `active` sin sus campos críticos validados (6.3).
-4. **Las fechas y alertas se calculan de forma determinista** a partir de los datos validados. La IA nunca calcula fechas de vencimiento, ajustes ni montos.
-5. **No se codifican reglas legales** (plazos mínimos, índices obligatorios, topes de depósito): el marco normativo de alquileres en Argentina cambió varias veces en los últimos años. La app registra lo que dice cada contrato y **no da asesoramiento legal** (aviso visible en la app y en el README).
-6. **Datos sensibles:** los contratos tienen nombres, DNI, CUIT, domicilios y montos. Los archivos son privados y se sirven solo por un endpoint autorizado; se registran las descargas; nada de datos personales en logs ni en URLs.
-7. **La IA externa es opcional y se activa por empresa.** Sin API key, o con la IA desactivada en la empresa, se usa el driver `fake` (reglas y expresiones regulares) y la carga manual.
-8. **Dinero con precisión decimal:** `DECIMAL(14,2)` en la base y `brick/math` o `bcmath` en PHP. Nada de `float`.
-9. **Los tests no acceden a internet.**
-10. **Trabajá en el entorno local** (XAMPP en Windows) y en la carpeta de la sección 2. No toques nada fuera de ella, salvo crear la base nueva.
-11. **Construí la app completa siguiendo las etapas de la sección 12** sin pedir confirmación entre etapas, con un commit de git por etapa. Pará y preguntá solo si estás bloqueado.
-12. No hardcodees anticipaciones de alertas, campos críticos, umbrales ni el modelo de IA: van en configuración, `.env` o la base.
+1. **Extracción con cita obligatoria.** Cada dato que extrae la IA trae la página y el fragmento literal del contrato de donde salió. El sistema verifica que la cita exista en el texto de esa página.
+2. **Solo los datos validados por una persona disparan alertas.** Lo extraído queda como *sugerido* hasta que un usuario lo confirma o corrige. Un contrato no pasa a `active` sin sus campos críticos validados (6.3).
+3. **Las fechas y alertas se calculan de forma determinista** a partir de los datos validados. La IA nunca calcula fechas de vencimiento, ajustes ni montos.
+4. **No se codifican reglas legales** (plazos mínimos, índices obligatorios, topes de depósito): el marco normativo de alquileres en Argentina cambió varias veces en los últimos años. La app registra lo que dice cada contrato y **no da asesoramiento legal** (aviso visible en la app y en el README).
+5. **Datos sensibles:** los contratos tienen nombres, DNI, CUIT, domicilios y montos. Los archivos son privados y se sirven solo por un endpoint autorizado; se registran las descargas; nada de datos personales en logs ni en URLs.
+6. **La IA externa es opcional y se activa por empresa.** Sin API key, o con la IA desactivada en la empresa, se usa el driver `fake` (reglas y expresiones regulares) y la carga manual.
+7. **Dinero con precisión decimal:** `DECIMAL(14,2)` en la base y `brick/math` o `bcmath` en PHP. Nada de `float`.
+8. **Los tests no acceden a internet.**
+9. **Trabajá en el entorno local** (XAMPP en Windows) y en la carpeta de la sección 2. No toques nada fuera de ella, salvo crear la base nueva.
+10. **Construí la app completa siguiendo las etapas de la sección 12** sin pedir confirmación entre etapas, con un commit de git por etapa. Pará y preguntá solo si estás bloqueado.
+11. No hardcodees anticipaciones de alertas, campos críticos, umbrales ni el modelo de IA: van en configuración, `.env` o la base.
 
 ## 1. Qué es la app
 
@@ -407,4 +406,3 @@ Datos de la empresa, **activar IA externa** (con explicación de qué datos se e
 - Análisis legal o de riesgo de cláusulas.
 - Alertas por WhatsApp o Slack, y push.
 - Portal para inquilinos o propietarios.
-- Cualquier cosa de Thalamus Core o su SDK.
