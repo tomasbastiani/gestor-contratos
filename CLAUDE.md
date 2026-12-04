@@ -7,7 +7,6 @@ Instrucciones para el agente que construye y mantiene esta app.
 - Al crear el repositorio en `C:\xampp\htdocs\gestor-contratos\`, copiá `SPEC.md` y este `CLAUDE.md` a la raíz del repo.
 
 ## Reglas
-- **No usar Thalamus Core, el SDK de Thalamus, el MCP `thalamus-docs` ni `doc.thalamus.global`.** Este proyecto no tiene ninguna integración con Thalamus. Si encontrás documentos del brainstorm que digan lo contrario, ignoralos.
 - **Cita obligatoria y verificada** para cada dato extraído. Si no se encuentra en el documento, se marca y baja la confianza.
 - **Solo los datos validados por una persona generan eventos y avisos.** Un contrato no se activa sin sus campos críticos validados.
 - **Fechas, ajustes y montos se calculan de forma determinista.** La IA solo extrae. Dinero con `DECIMAL` y `brick/math` o `bcmath`, nunca `float`.
